@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ControlFarm — Báo Cáo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --green: #22c55e;
+            --yellow: #facc15;
+            --blue: #60a5fa;
+            --red: #f87171;
+            --muted: #94a3b8;
+            --text: #f8fafc;
+            --font: 'Outfit', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at top right, #1e3a8a 0%, transparent 40%),
+                radial-gradient(circle at bottom left, #064e3b 0%, transparent 40%);
+            color: var(--text);
+            font-family: var(--font);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        /* ===== FILE PICKER ===== */
+        .upload-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            background: var(--panel);
+            border: 2px dashed var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            margin: 0 auto 32px;
+            max-width: 500px;
+            cursor: pointer;
+            transition: border-color .3s;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--green);
+        }
+
+        .upload-zone i {
+            font-size: 2.5rem;
+            color: var(--green);
+        }
+
+        .upload-zone p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .upload-zone strong {
+            color: var(--text);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .btn-upload {
+            background: linear-gradient(135deg, #4ade80, #16a34a);
+            color: #000;
+            font-family: var(--font);
+            font-weight: 700;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-name {
+            color: var(--blue);
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+
+        /* ===== GRID TUẦN ===== */
+        #report-output {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+        }
+
+        /* ===== MONTH GROUP ===== */
+        .month-group {
+            width: 100%;
+        }
+
+        .month-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--green);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .month-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .weeks-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        /* ===== WEEK CARD ===== */
+        .week-card {
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            width: 320px;
+            flex-shrink: 0;
+        }
+
+        .week-header {
+            text-align: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .week-icon {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+        }
+
+        .week-title {
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .week-range {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* ===== TABLE ===== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        thead {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            text-align: left;
+            padding: 8px 8px;
+            color: var(--muted);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 9px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        tr.row-gd1 {
+            background: transparent;
+        }
+
+        tr.row-gd2 {
+            background: rgba(250, 204, 21, 0.04);
+        }
+
+        tfoot tr {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        tfoot td {
+            font-weight: 600;
+            border-top: 1px solid var(--border);
+            border-bottom: none;
+            padding: 9px 8px;
+        }
+
+        /* ===== CELL STYLES ===== */
+        .day-badge {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 3px 7px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .incoming-val {
+            color: #93c5fd;
+            font-weight: 600;
+        }
+
+        .boom-badge {
+            padding: 3px 7px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .boom-good {
+            background: rgba(34, 197, 94, .15);
+            color: var(--green);
+            border: 1px solid rgba(34, 197, 94, .3);
+        }
+
+        .boom-bad {
+            background: rgba(239, 68, 68, .1);
+            color: var(--red);
+            border: 1px solid rgba(239, 68, 68, .2);
+        }
+
+        .exp-val {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .banana-val {
+            color: var(--yellow);
+            font-weight: 600;
+        }
+
+        .cell-gd1 {
+            color: #4ade80;
+            font-size: 0.74rem;
+            font-style: italic;
+            line-height: 1.3;
+        }
+
+        .cell-no-fruit {
+            color: var(--red);
+            font-size: 0.74rem;
+            font-style: italic;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--muted);
+            font-style: italic;
+            padding: 20px;
+        }
+
+        /* ===== PLACEHOLDER ===== */
+        #placeholder {
+            text-align: center;
+            color: var(--muted);
+            margin-top: 16px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo"><i class="fa-solid fa-seedling"></i> ControlFarm</div>
+        <h1>📊 Báo Cáo Tuần</h1>
+    </header>
+
+    <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+        <i class="fa-solid fa-file-arrow-up"></i>
+        <strong>Chọn file <code>data.txt</code> để tải báo cáo</strong>
+        <p>Định dạng mỗi dòng: <code>YYYY-MM-DD  Incoming  %Boom</code></p>
+        <button class="btn-upload" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+            <i class="fa-solid fa-folder-open"></i> Mở file
+        </button>
+        <span class="file-name" id="file-name-display">Chưa chọn file</span>
+    </div>
+    <input type="file" id="file-input" accept=".txt">
+
+    <div id="placeholder">
+        <i class="fa-solid fa-arrow-up"></i> Chọn file data.txt để xem báo cáo
+    </div>
+    <div id="report-output"></div>
+
+    <script>
+        // ============================================================
+        // FORMULAS (theo game_rules.md)
+        // ============================================================
+        const EXP_THRESHOLD = 1200;
+        const BANANA_PER_EXP = 6;
+
+        function calcEG(boom) {
+            if (boom <= 12) return 300 + (12 - boom) * 20;
+            if (boom <= 16) return 300 - (boom - 12) * 20;
+            return 220 - (boom - 16) * 35;
+        }
+
+        function calcEB(boom) {
+            if (boom <= 0) return 50;
+            if (boom <= 2) return 30;
+            if (boom <= 5) return 25;
+            if (boom <= 8) return 20;
+            if (boom <= 10) return 10;
+            return 0;
+        }
+
+        function calcRate(incoming) {
+            return 1 + (incoming - 90) * 0.01;
+        }
+
+        function calcET(boom, incoming) {
+            return Math.floor(calcEG(boom) * calcRate(incoming)) + calcEB(boom);
+        }
+
+        // ============================================================
+        // DATE HELPERS
+        // ============================================================
+        const THÁNG = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
+            'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+        const THỨ = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+        function getMonday(date) {
+            const d = new Date(date);
+            const day = d.getDay(); // 0=CN
+            const diff = (day === 0) ? -6 : 1 - day;
+            d.setDate(d.getDate() + diff);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        function fmt(date) {
+            return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function weekKey(date) {
+            const mon = getMonday(date);
+            return mon.toISOString().slice(0, 10);
+        }
+
+        // ============================================================
+        // PARSER
+        // ============================================================
+        function parseData(text) {
+            const rows = [];
+            text.split('\n').forEach(line => {
+                line = line.trim();
+                if (!line || line.startsWith('#')) return;
+                const parts = line.split(/\s+/);
+                if (parts.length < 3) return;
+                const [dateStr, inc, boomRaw] = parts;
+                const d = new Date(dateStr);
+                if (isNaN(d)) return;
+                rows.push({
+                    date: d,
+                    incoming: parseFloat(inc),
+                    boom: parseFloat(String(boomRaw).replace('%', ''))
+                });
+            });
+            return rows;
+        }
+
+        // ============================================================
+        // GROUP BY WEEK, THEN MONTH
+        // ============================================================
+        function groupData(rows) {
+            // Sort by date
+            rows.sort((a, b) => a.date - b.date);
+
+            // Group by week key
+            const weekMap = {};
+            rows.forEach(r => {
+                const key = weekKey(r.date);
+                if (!weekMap[key]) weekMap[key] = [];
+                weekMap[key].push(r);
+            });
+
+            // Sort weeks, group by month of the Monday of each week
+            const monthMap = {};
+            Object.keys(weekMap).sort().forEach(key => {
+                const monday = new Date(key);
+                const monthKey = `${monday.getFullYear()}-${monday.getMonth()}`;
+                if (!monthMap[monthKey]) monthMap[monthKey] = { label: THÁNG[monday.getMonth()], weeks: [] };
+                monthMap[monthKey].weeks.push({ key, days: weekMap[key] });
+            });
+
+            return monthMap;
+        }
+
+        // ============================================================
+        // RENDER
+        // ============================================================
+        function buildWeekCard(weekIdx, weekData) {
+            const days = weekData.days;
+            const monday = getMonday(days[0].date);
+            const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+
+            // Tính EXP tích lũy trong tuần (để xác định GD1/GD2)
+            let weekExpTotal = 0;
+            let weekBananas = 0;
+            let rows = '';
+
+            days.forEach(d => {
+                const et = calcET(d.boom, d.incoming);
+                const expBefore = weekExpTotal;
+                weekExpTotal += et;
+
+                const isGD2 = expBefore >= EXP_THRESHOLD;
+                const rowClass = isGD2 ? 'row-gd2' : 'row-gd1';
+                const boomClass = d.boom < 12 ? 'boom-good' : 'boom-bad';
+                const dayName = THỨ[d.date.getDay()];
+
+                let bananaCell;
+                if (!isGD2) {
+                    bananaCell = '<span class="cell-gd1">Cây đang<br>phát triển</span>';
+                } else {
+                    // Chuối GD2 tính cộng dồn trong tuần
+                    const totalBananas = Math.floor((weekExpTotal - EXP_THRESHOLD) / BANANA_PER_EXP);
+                    const todayBananas = Math.max(0, totalBananas - weekBananas);
+                    weekBananas = totalBananas;
+                    if (todayBananas === 0) {
+                        bananaCell = '<span class="cell-no-fruit">Không<br>ra trái</span>';
+                    } else {
+                        bananaCell = `<span class="banana-val">+${todayBananas} 🍌</span>`;
+                    }
+                }
+
+                rows += `
+            <tr class="${rowClass}">
+                <td><span class="day-badge">${dayName}</span></td>
+                <td><span class="incoming-val">${d.incoming}</span></td>
+                <td><span class="boom-badge ${boomClass}">${d.boom}%</span></td>
+                <td class="exp-val">+${et}</td>
+                <td>${bananaCell}</td>
+            </tr>`;
+            });
+
+            const totalBananas = Math.max(0, Math.floor((weekExpTotal - EXP_THRESHOLD) / BANANA_PER_EXP));
+
+            return `
+        <div class="week-card">
+            <div class="week-header">
+                <div class="week-icon">📅</div>
+                <div class="week-title">Tuần ${weekIdx + 1}</div>
+                <div class="week-range">${fmt(monday)} – ${fmt(sunday)}</div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>N</th>
+                        <th>IN</th>
+                        <th>BOOM</th>
+                        <th>EXP</th>
+                        <th>🍌</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3"><strong>Tổng</strong></td>
+                        <td class="exp-val">${weekExpTotal} EXP</td>
+                        <td class="banana-val">${totalBananas} 🍌</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>`;
+        }
+
+        function render(text) {
+            const rows = parseData(text);
+            if (rows.length === 0) {
+                document.getElementById('report-output').innerHTML = '<p class="empty-msg">Không có dữ liệu hợp lệ trong file.</p>';
+                return;
+            }
+
+            document.getElementById('placeholder').style.display = 'none';
+            const monthMap = groupData(rows);
+            let html = '';
+
+            Object.entries(monthMap).forEach(([, mData]) => {
+                let weeksHtml = '';
+                mData.weeks.forEach((w, idx) => {
+                    weeksHtml += buildWeekCard(idx, w);
+                });
+                html += `
+            <div class="month-group">
+                <div class="month-title"><i class="fa-regular fa-calendar-days"></i> ${mData.label}</div>
+                <div class="weeks-row">${weeksHtml}</div>
+            </div>`;
+            });
+
+            document.getElementById('report-output').innerHTML = html;
+        }
+
+        // ============================================================
+        // FILE INPUT HANDLER
+        // ============================================================
+        document.getElementById('file-input').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('file-name-display').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = (ev) => render(ev.target.result);
+            reader.readAsText(file, 'UTF-8');
+        });
+    </script>
+</body>
+
+</html>

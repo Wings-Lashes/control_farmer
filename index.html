@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Control's Banana Tree</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <div class="header-logo"><i class="fa-solid fa-seedling"></i> ControlFarm</div>
+            <h1 class="header-title">The Banana Tree</h1>
+        </header>
+
+        <div class="main-layout">
+
+            <!-- ====== CỘT TRÁI: TUẦN TRƯỚC ====== -->
+            <div class="panel summary-panel" id="last-week-summary">
+                <div class="summary-header">
+                    <div class="summary-icon">📅</div>
+                    <h2>Tuần Trước</h2>
+                </div>
+                <div class="summary-table-wrapper">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>N</th>
+                                <th>In</th>
+                                <th>Boom</th>
+                                <th>EXP</th>
+                                <th>🍌</th>
+                            </tr>
+                        </thead>
+                        <tbody id="last-week-body">
+                            <tr class="empty-row">
+                                <td colspan="5">Chưa có dữ liệu</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3"><strong>Tổng</strong></td>
+                                <td id="last-total-exp">—</td>
+                                <td id="last-total-bananas">—</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ====== CỘT GIỮA: DASHBOARD CHÍNH ====== -->
+            <div class="center-column">
+
+                <!-- Stats Bar -->
+                <div class="panel stats-panel">
+                    <div class="stat-box">
+                        <span class="stat-label">Ngày</span>
+                        <span class="stat-value" id="current-day">1 <span class="stat-sub">/ 7</span></span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Incoming</span>
+                        <span class="stat-value text-blue" id="current-incoming">— <span
+                                class="stat-sub">lịch</span></span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Tổng EXP</span>
+                        <span class="stat-value text-green" id="current-exp">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Số Chuối</span>
+                        <span class="stat-value text-yellow" id="current-bananas">0 🍌</span>
+                    </div>
+                </div>
+
+                <!-- Tree + Action Row -->
+                <div class="center-bottom">
+                    <!-- Main Tree View -->
+                    <div class="panel tree-panel">
+                        <div class="tree-stage-badge" id="tree-stage">Đang Phát Triển (GD1)</div>
+                        <div class="tree-visualization">
+                            <div class="tree-container">
+                                <i class="fa-solid fa-seedling tree-icon step-seed" id="tree-icon"></i>
+                            </div>
+                        </div>
+                        <div class="progress-section">
+                            <div class="progress-header">
+                                <span id="progress-label">Tiến trình (0/1200)</span>
+                                <span id="progress-percent">0%</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="exp-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Panel -->
+                    <div class="panel action-panel">
+                        <h2>Cập nhật ngày làm việc</h2>
+
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label for="incoming-input">
+                                    <i class="fa-solid fa-calendar-check"></i> Incoming (lịch)
+                                </label>
+                                <input type="number" id="incoming-input" min="0" placeholder="VD: 90" step="1">
+                            </div>
+                            <div class="input-group">
+                                <label for="boom-input">
+                                    <i class="fa-solid fa-bomb"></i> % Boom
+                                </label>
+                                <input type="number" id="boom-input" min="0" max="100" placeholder="VD: 8" step="0.1">
+                            </div>
+                        </div>
+
+                        <!-- Rate Preview -->
+                        <div class="rate-preview" id="rate-preview">
+                            <span class="rate-label">Nhân số Incoming:</span>
+                            <span class="rate-value" id="rate-value">—</span>
+                        </div>
+
+                        <div class="daily-result-box" id="daily-result">
+                            <p>Nhập Incoming & % Boom, nhấn "Qua Ngày".</p>
+                        </div>
+
+                        <div class="button-group">
+                            <button class="btn btn-primary" id="btn-next-day" onclick="nextDay()">
+                                <i class="fa-solid fa-moon"></i> Qua Ngày
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetGame()">
+                                <i class="fa-solid fa-rotate-right"></i> Reset Tuần
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== CỘT PHẢI: TUẦN NÀY ====== -->
+            <div class="panel summary-panel" id="this-week-summary">
+                <div class="summary-header">
+                    <div class="summary-icon">🍌</div>
+                    <h2>Tuần Này</h2>
+                </div>
+                <div class="summary-table-wrapper">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>N</th>
+                                <th>In</th>
+                                <th>Boom</th>
+                                <th>EXP</th>
+                                <th>🍌</th>
+                            </tr>
+                        </thead>
+                        <tbody id="this-week-body">
+                            <tr class="empty-row">
+                                <td colspan="5">Chưa có dữ liệu</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3"><strong>Tổng</strong></td>
+                                <td id="this-total-exp">—</td>
+                                <td id="this-total-bananas">—</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+        </div><!-- end main-layout -->
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

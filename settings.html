@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ControlFarm — Cài Đặt Công Thức</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: rgba(30, 41, 59, 0.75);
+            --border: rgba(255, 255, 255, 0.1);
+            --green: #22c55e;
+            --yellow: #facc15;
+            --blue: #60a5fa;
+            --red: #f87171;
+            --muted: #94a3b8;
+            --text: #f8fafc;
+            --font: 'Outfit', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at top right, #1e3a8a 0%, transparent 40%),
+                radial-gradient(circle at bottom left, #064e3b 0%, transparent 40%);
+            color: var(--text);
+            font-family: var(--font);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+        }
+
+        h1 span {
+            color: var(--green);
+        }
+
+        /* === LAYOUT === */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        @media(max-width: 768px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* === PANEL === */
+        .panel {
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title i {
+            color: var(--green);
+        }
+
+        .panel-full {
+            grid-column: 1 / -1;
+        }
+
+        /* === FIELD === */
+        .field {
+            margin-bottom: 20px;
+        }
+
+        .field:last-child {
+            margin-bottom: 0;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .field-desc {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .field-desc code {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+
+        .field-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .field-unit {
+            color: var(--muted);
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        input[type="number"] {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: var(--font);
+            outline: none;
+            width: 110px;
+            transition: border-color .3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--green);
+        }
+
+        .formula-display {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-family: monospace;
+            font-size: 0.88rem;
+            color: var(--blue);
+            margin-top: 8px;
+            transition: all .4s;
+        }
+
+        /* === BOOM TABLE === */
+        .boom-table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        thead {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            padding: 9px 10px;
+            color: var(--muted);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .td-boom {
+            font-weight: 700;
+        }
+
+        .td-eg {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .td-eb {
+            color: var(--yellow);
+            font-weight: 600;
+        }
+
+        .td-rate {
+            color: var(--blue);
+            font-weight: 600;
+        }
+
+        .section-divider {
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-style: italic;
+        }
+
+        /* === BONUS TABLE (editable rows) === */
+        .bonus-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .bonus-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 14px;
+        }
+
+        .bonus-row .range-label {
+            flex: 1;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .bonus-row input {
+            width: 80px;
+        }
+
+        /* === BUTTONS === */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: var(--font);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all .3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4ade80, #16a34a);
+            color: #000;
+            box-shadow: 0 4px 14px rgba(34, 197, 94, .3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, .1);
+        }
+
+        /* === OUTPUT === */
+        .output-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            color: var(--muted);
+            max-height: 280px;
+            overflow-y: auto;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .output-box.visible {
+            display: block;
+        }
+
+        .toast {
+            background: rgba(34, 197, 94, .15);
+            border: 1px solid rgba(34, 197, 94, .4);
+            color: var(--green);
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .toast.visible {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo"><i class="fa-solid fa-seedling"></i> ControlFarm</div>
+        <h1>⚙️ Cài Đặt <span>Công Thức</span></h1>
+    </header>
+
+    <div class="settings-grid">
+
+        <!-- ===== RATE (Incoming) ===== -->
+        <div class="panel">
+            <div class="panel-title"><i class="fa-solid fa-arrow-trend-up"></i> Hệ Số Rate (i) theo Incoming</div>
+
+            <div class="field">
+                <div class="field-label">📌 Mốc Incoming chuẩn</div>
+                <div class="field-desc">
+                    Khi Incoming = mốc này → Rate = <code>×1.00</code>. Mỗi 1 lịch lệch → ±0.01.
+                </div>
+                <div class="field-row">
+                    <input type="number" id="base-incoming" value="90" min="1" step="1">
+                    <span class="field-unit">lịch = ×1.00</span>
+                </div>
+                <div class="formula-display" id="rate-formula">i = 1 + (Incoming − 75) × 0.01</div>
+            </div>
+
+            <div class="field">
+                <div class="field-label">📊 Bảng mẫu Rate</div>
+                <div class="boom-table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Incoming</th>
+                                <th>Rate (i)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rate-preview-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== EXP GỐC (eG) ===== -->
+        <div class="panel">
+            <div class="panel-title"><i class="fa-solid fa-leaf"></i> EXP Gốc (eG) theo % Boom</div>
+
+            <div class="field">
+                <div class="field-label">📌 Mốc Boom chuẩn & eG chuẩn</div>
+                <div class="field-desc">
+                    Tại mốc này, Boom = mốc → eG = giá trị chuẩn.
+                </div>
+                <div class="field-row">
+                    <input type="number" id="base-boom" value="12" min="0" max="100" step="0.5"> <span
+                        class="field-unit">%</span>
+                    <span style="color:var(--muted);">=</span>
+                    <input type="number" id="base-eg" value="300" min="0" step="10"> <span class="field-unit">eG</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="field-label">📉 Bước thay đổi eG</div>
+                <div class="field-desc">
+                    Mỗi 1% <b>dưới mốc</b> (boom thấp, tốt hơn): <code>+X eG</code><br>
+                    Mỗi 1% <b>trên mốc đến 16%</b>: <code>−X eG</code><br>
+                    Từ <code>>16%</code>: <code>−Y eG</code> mỗi 1%
+                </div>
+                <div class="field-row" style="gap:16px; flex-wrap:wrap;">
+                    <span class="field-unit">Dưới mốc / 13–16%:</span>
+                    <input type="number" id="eg-step-normal" value="20" min="1" step="5"> <span class="field-unit">eG /
+                        1%</span>
+                </div>
+                <div class="field-row" style="gap:16px; flex-wrap:wrap; margin-top:8px;">
+                    <span class="field-unit">Từ 17% trở lên:</span>
+                    <input type="number" id="eg-step-hard" value="35" min="1" step="5"> <span class="field-unit">eG /
+                        1%</span>
+                </div>
+                <div class="formula-display" id="eg-formula">eG = 300 + (12 − boom) × 20 (nếu boom ≤ 12%)</div>
+            </div>
+
+            <div class="field">
+                <div class="field-label">📊 Bảng eG (preview)</div>
+                <div class="boom-table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>% Boom</th>
+                                <th>eG</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eg-preview-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== EXP BONUS (eB) ===== -->
+        <div class="panel">
+            <div class="panel-title"><i class="fa-solid fa-star"></i> EXP Bonus (eB) — Cố định theo % Boom</div>
+            <div class="field-desc" style="margin-bottom:14px;">
+                Điểm thưởng <b>cố định</b> (không cộng dồn) — nhìn vào khoảng % Boom để xác định eB nhận được.
+            </div>
+            <div class="bonus-rows" id="bonus-rows">
+                <!-- Được tạo bởi JS -->
+            </div>
+            <div class="formula-display" id="eb-formula" style="margin-top:12px;">Ví dụ: Boom 5% → eB = 25</div>
+        </div>
+
+        <!-- ===== CHUỐI ===== -->
+        <div class="panel">
+            <div class="panel-title"><i class="fa-solid fa-seedling"></i> Giai Đoạn & Trái Chuối (c)</div>
+
+            <div class="field">
+                <div class="field-label">⚡ Ngưỡng vào GD2 (EXP_THRESHOLD)</div>
+                <div class="field-desc">
+                    Tổng EXP tích lũy trong tuần phải đạt ngưỡng này mới bắt đầu ra trái chuối.
+                </div>
+                <div class="field-row">
+                    <input type="number" id="exp-threshold" value="1200" min="100" step="100">
+                    <span class="field-unit">eT tổng</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="field-label">🍌 Tỷ lệ sinh chuối</div>
+                <div class="field-desc">
+                    Cứ mỗi X eT <b>dôi ra</b> (vượt ngưỡng GD2) → 1 trái chuối.
+                    <br>Công thức: <code>c = ⌊(Tổng_eT − ngưỡng) / X⌋</code>
+                </div>
+                <div class="field-row">
+                    <input type="number" id="banana-per-exp" value="6" min="1" step="1">
+                    <span class="field-unit">eT = 1 🍌</span>
+                </div>
+                <div class="formula-display" id="banana-formula">c = ⌊(Tổng_eT − 1200) / 6⌋</div>
+            </div>
+
+            <div class="field">
+                <div class="field-label">📊 Công thức tổng eT</div>
+                <div class="formula-display"
+                    style="color:var(--green); font-size:1rem; text-align:center; padding:16px;">
+                    eT = (eG × i) + eB
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== OUTPUT game_rules.md ===== -->
+        <div class="panel panel-full">
+            <div class="panel-title"><i class="fa-solid fa-file-code"></i> Xuất ra game_rules.md</div>
+            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:16px;">
+                Nhấn <b>"Tạo & Tải xuống"</b> để tải file <code>game_rules.md</code> mới theo các chỉ số đã cài đặt ở
+                trên.
+                Sau đó thay thế file cũ trong thư mục dự án.
+            </p>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="downloadMd()">
+                    <i class="fa-solid fa-file-arrow-down"></i> Tạo & Tải xuống game_rules.md
+                </button>
+                <button class="btn btn-secondary" onclick="togglePreview()">
+                    <i class="fa-solid fa-eye"></i> Xem trước nội dung
+                </button>
+            </div>
+
+            <div class="toast" id="toast">
+                <i class="fa-solid fa-check-circle"></i> Đã tải xuống game_rules.md!
+            </div>
+
+            <div class="output-box" id="md-preview"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================
+        // STATE (giá trị mặc định đồng bộ với game_rules.md hiện tại)
+        // =========================================================
+        const bonusConfig = [
+            { label: '>= 11%', min: 11, max: 100, id: 'b-11' },
+            { label: '9 – 10%', min: 9, max: 10, id: 'b-9' },
+            { label: '6 – 8%', min: 6, max: 8, id: 'b-6' },
+            { label: '3 – 5%', min: 3, max: 5, id: 'b-3' },
+            { label: '1 – 2%', min: 1, max: 2, id: 'b-1' },
+            { label: '0%', min: 0, max: 0, id: 'b-0' },
+        ];
+        const defaultBonus = [0, 10, 20, 25, 30, 50];
+
+        // =========================================================
+        // BUILD BONUS ROWS
+        // =========================================================
+        function buildBonusRows() {
+            const container = document.getElementById('bonus-rows');
+            container.innerHTML = '';
+            bonusConfig.forEach((cfg, idx) => {
+                container.innerHTML += `
+        <div class="bonus-row">
+            <span class="range-label">Boom ${cfg.label}</span>
+            <input type="number" id="${cfg.id}" value="${defaultBonus[idx]}" min="0" step="5" oninput="refresh()">
+            <span class="field-unit">eB</span>
+        </div>`;
+            });
+        }
+
+        // =========================================================
+        // GETTERS
+        // =========================================================
+        function g(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+        function calcEG(boom) {
+            const base = g('base-eg');
+            const baseBoom = g('base-boom');
+            const step = g('eg-step-normal');
+            const hardStep = g('eg-step-hard');
+            if (boom <= baseBoom) return base + (baseBoom - boom) * step;
+            if (boom <= 16) return base - (boom - baseBoom) * step;
+            return (base - (16 - baseBoom) * step) - (boom - 16) * hardStep;
+        }
+
+        function calcEB(boom) {
+            for (let i = bonusConfig.length - 1; i >= 0; i--) {
+                const cfg = bonusConfig[i];
+                if (boom >= cfg.min && boom <= cfg.max) {
+                    return g(cfg.id);
+                }
+            }
+            return g('b-11');
+        }
+
+        // =========================================================
+        // REFRESH PREVIEWS
+        // =========================================================
+        function refresh() {
+            const baseInc = g('base-incoming');
+            const threshold = g('exp-threshold');
+            const bananaDiv = g('banana-per-exp');
+
+            // Rate formula display
+            document.getElementById('rate-formula').textContent =
+                `i = 1 + (Incoming − ${baseInc}) × 0.01`;
+
+            // eG formula display
+            const step = g('eg-step-normal');
+            const baseBoom = g('base-boom');
+            const baseEG = g('base-eg');
+            document.getElementById('eg-formula').textContent =
+                `eG = ${baseEG} + (${baseBoom} − boom) × ${step}   (nếu boom ≤ ${baseBoom}%)`;
+
+            // Banana formula
+            document.getElementById('banana-formula').textContent =
+                `c = ⌊(Tổng_eT − ${threshold}) / ${bananaDiv}⌋`;
+
+            // Rate table
+            const rateIncs = [baseInc - 20, baseInc - 10, baseInc, baseInc + 10, baseInc + 25, baseInc + 50];
+            document.getElementById('rate-preview-tbody').innerHTML = rateIncs.map(inc => {
+                const rate = (1 + (inc - baseInc) * 0.01).toFixed(2);
+                const cls = inc == baseInc ? 'style="color:#facc15;font-weight:700;"' : '';
+                return `<tr><td ${cls}>${inc}</td><td class="td-rate" ${cls}>×${rate}</td></tr>`;
+            }).join('');
+
+            // eG table
+            let egRows = '';
+            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].forEach(b => {
+                const eg = Math.round(calcEG(b));
+                const eb = calcEB(b);
+                const isMark = b == baseBoom;
+                const style = isMark ? 'style="font-weight:800; color:var(--yellow);"' : '';
+                egRows += `<tr><td class="td-boom" ${style}>${b}%${isMark ? ' ← mốc' : ''}</td><td class="td-eg" ${style}>${eg}</td><td class="td-eb">${eb > 0 ? '+' + eb : '0'}</td></tr>`;
+            });
+            document.getElementById('eg-preview-tbody').innerHTML = egRows;
+
+            // eB formula
+            const ebSamples = bonusConfig.map(c => `${c.label}→+${g(c.id)}`).join(', ');
+            document.getElementById('eb-formula').textContent = ebSamples;
+        }
+
+        // =========================================================
+        // GENERATE game_rules.md CONTENT
+        // =========================================================
+        function generateMd() {
+            const baseInc = g('base-incoming');
+            const baseBoom = g('base-boom');
+            const baseEG = g('base-eg');
+            const stepNorm = g('eg-step-normal');
+            const stepHard = g('eg-step-hard');
+            const threshold = g('exp-threshold');
+            const bananaDiv = g('banana-per-exp');
+
+            let boomTable = '';
+            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].forEach(b => {
+                const eg = Math.round(calcEG(b));
+                const mark = b == baseBoom ? ' ← mốc chuẩn' : '';
+                boomTable += `| ${b}% | ${eg}${mark} |\n`;
+            });
+
+            let bonusTable = '';
+            bonusConfig.forEach(cfg => {
+                bonusTable += `| ${cfg.label} | ${g(cfg.id)} |\n`;
+            });
+
+            let rateTable = '';
+            [baseInc - 20, baseInc - 10, baseInc, baseInc + 10, baseInc + 25, baseInc + 50].forEach(inc => {
+                const rate = (1 + (inc - baseInc) * 0.01).toFixed(2);
+                const mark = inc == baseInc ? ' ← mốc' : '';
+                rateTable += `| ${inc}${mark} | ×${rate} |\n`;
+            });
+
+            return `# 📋 GAME RULES — The Control's Banana Tree
+
+> File này ghi lại toàn bộ chỉ số & công thức của game.
+> Khi muốn thay đổi cân bằng, chỉnh số trong \`settings.html\` rồi tải xuống file này.
+
+---
+
+## 🌱 Chu Kỳ Game
+
+| Thông số | Giá trị |
+|---|---|
+| Số ngày mỗi tuần | 7 (Thứ 2 → Chủ Nhật) |
+| EXP cần để đạt GD2 (EXP_THRESHOLD) | ${threshold} |
+
+---
+
+## 1️⃣ Rate (i) — Hệ số nhân theo Incoming
+
+**Công thức:** \`i = 1 + (Incoming − ${baseInc}) × 0.01\`
+- Mốc chuẩn: **${baseInc} lịch = ×1.00**
+
+| Incoming | Rate (i) |
+|---|---|
+${rateTable}
+---
+
+## 2️⃣ EXP Gốc (eG) — theo % Boom
+
+- Mốc chuẩn: **${baseBoom}% = ${baseEG} eG**
+- Dưới ${baseBoom}%: **+${stepNorm} eG** mỗi 1% giảm
+- Từ ${baseBoom + 1}% đến 16%: **−${stepNorm} eG** mỗi 1% tăng
+- Từ 17% trở lên: **−${stepHard} eG** mỗi 1% tăng
+
+| % Boom | eG |
+|---|---|
+${boomTable}
+---
+
+## 3️⃣ EXP Bonus (eB) — Cố định theo % Boom
+
+| % Boom | eB |
+|---|---|
+${bonusTable}
+---
+
+## 4️⃣ Công thức Tổng EXP (eT)
+
+\`\`\`
+eT = (eG × i) + eB
+\`\`\`
+
+---
+
+## 5️⃣ Trái Chuối (c)
+
+- Cây bắt đầu ra trái khi **Tổng eT tích lũy ≥ ${threshold}**
+- Cứ **${bananaDiv} eT dôi ra = 1 quả chuối**
+
+\`\`\`
+c = ⌊(Tổng_eT − ${threshold}) / ${bananaDiv}⌋
+\`\`\`
+
+---
+
+## 📝 Ghi chú khi chỉnh sửa thủ công trong code
+
+Cập nhật vào **\`script.js\`** và **\`report.html\`** tại:
+- \`calculateBaseExp()\` / \`calcEG()\` — Công thức **eG**
+- \`calculateBonusExp()\` / \`calcEB()\` — Công thức **eB**
+- \`calculateRate()\` / \`calcRate()\` — số \`${baseInc}\` (mốc Incoming)
+- \`EXP_THRESHOLD\` — Ngưỡng vào GD2: \`${threshold}\`
+- Số chia banana — \`${bananaDiv} eT = 1 🍌\`
+`;
+        }
+
+        // =========================================================
+        // ACTIONS
+        // =========================================================
+        function downloadMd() {
+            const content = generateMd();
+            const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'game_rules.md';
+            a.click(); URL.revokeObjectURL(url);
+
+            const toast = document.getElementById('toast');
+            toast.classList.add('visible');
+            setTimeout(() => toast.classList.remove('visible'), 3000);
+
+            // Cập nhật preview nếu đang mở
+            const preview = document.getElementById('md-preview');
+            if (preview.classList.contains('visible')) preview.textContent = content;
+        }
+
+        function togglePreview() {
+            const preview = document.getElementById('md-preview');
+            preview.textContent = generateMd();
+            preview.classList.toggle('visible');
+        }
+
+        // =========================================================
+        // WATCH INPUT CHANGES
+        // =========================================================
+        document.addEventListener('input', refresh);
+
+        // =========================================================
+        // INIT
+        // =========================================================
+        buildBonusRows();
+        refresh();
+    </script>
+</body>
+
+</html>
